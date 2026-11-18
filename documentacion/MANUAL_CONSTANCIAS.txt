@@ -1,0 +1,160 @@
+=====================================================================
+          MANUAL RAPIDO - COMO GENERAR Y VERIFICAR CONSTANCIAS
+=====================================================================
+
+Antes de empezar, la app debe estar abierta en el navegador:
+    http://127.0.0.1:5000
+(Si no lo esta, ver INSTRUCCIONES_WINDOWS.txt, paso 3.)
+
+Arriba esta el encabezado con los logos de la UdeG y del CUGDL.
+Debajo hay 4 pestanas:
+
+    [Emitir constancia]  [Firmar PDF existente]  [Verificar]  [Llaves]
+
+Arriba a la derecha, junto al logo del CUGDL, hay un indicador:
+    * Rojo  "Sin llaves"    -> todavia no puedes emitir. Ve al PASO 1.
+    * Verde "Llaves listas" -> ya puedes emitir.        Ve al PASO 2.
+
+
+---------------------------------------------------------------------
+ IDEA GENERAL (en 30 segundos)
+---------------------------------------------------------------------
+ * La universidad tiene 2 llaves:
+     - Llave PRIVADA: secreta, sirve para FIRMAR. Protegida con
+       una contrasena (passphrase).
+     - Llave PUBLICA: se comparte, sirve para VERIFICAR.
+ * Cada constancia sale con 2 archivos que SIEMPRE van juntos:
+     - constancia_UDG-2026-XXXX.pdf      -> el documento
+     - constancia_UDG-2026-XXXX.pdf.sig  -> su firma digital
+ * Si alguien cambia aunque sea una letra del PDF, la firma ya no
+   coincide y la app dice NO VALIDO.
+
+
+=====================================================================
+ PASO 1 - CREAR LAS LLAVES (solo UNA vez)
+=====================================================================
+ 1. Clic en la pestana  [Llaves].
+ 2. En "Passphrase (minimo 12 caracteres)" escribe tu contrasena.
+      Ejemplo:  CUGDL-Constancias-2026
+ 3. Escribela otra vez en "Confirmar passphrase".
+ 4. Clic en  [Generar llaves].
+ 5. El indicador de arriba se pone VERDE ("Llaves listas") y se
+    muestra la huella de la llave (grupos de 4 caracteres).
+    Esa misma huella aparece impresa al pie de cada constancia.
+
+ IMPORTANTE:
+   * ANOTA la passphrase. La vas a pedir cada vez que firmes.
+   * No se guarda en ningun lado. Si la olvidas, hay que borrar
+     los archivos de la carpeta  keys\  y crear llaves nuevas
+     (las constancias viejas ya no verificaran).
+   * Si ya existen llaves, este formulario ya no aparece.
+     Es a proposito: evita que alguien reemplace la llave.
+
+
+=====================================================================
+ PASO 2 - EMITIR UNA CONSTANCIA
+=====================================================================
+ 1. Clic en la pestana  [Emitir constancia].
+ 2. Llena el formulario "Nueva constancia":
+      Nombre completo ..... Maria Lopez Perez
+      Codigo de alumno .... 221234567   (solo letras, numeros, guion)
+      Promedio ............ 92.5        (numero de 0 a 100)
+      Programa ............ Licenciatura en Ciberseguridad
+      Passphrase .......... la del PASO 1
+ 3. Clic en  [Generar y firmar].
+ 4. A la derecha aparece:
+      - La constancia en PDF, con los logos (vista previa).
+      - La tarjeta "Firma digital": algoritmo, hash SHA-256,
+        huella de la llave y firma. Cada dato tiene un boton
+        [Copiar] por si lo quieres pegar en el reporte.
+ 5. Descarga LOS DOS archivos:
+      [Descargar PDF]            -> constancia_UDG-2026-XXXX.pdf
+      [Descargar firma (.sig)]   -> constancia_UDG-2026-XXXX.pdf.sig
+    Se guardan en tu carpeta Descargas.
+
+ Si sale "No fue posible firmar el documento":
+   -> la passphrase esta mal. Vuelve a escribirla.
+ Si sale "Datos de entrada no validos":
+   -> revisa el codigo (sin espacios ni simbolos) y el promedio.
+
+
+=====================================================================
+ PASO 3 - VERIFICAR UNA CONSTANCIA
+=====================================================================
+ (Esto lo puede hacer cualquier persona; NO pide passphrase.)
+
+ 1. Clic en la pestana  [Verificar].
+ 2. Recuadro "Constancia en PDF" -> clic y elige el .pdf
+    (tambien puedes ARRASTRAR el archivo al recuadro).
+ 3. Recuadro "Firma (.sig)"      -> elige el .pdf.sig del MISMO folio.
+    Debajo de cada recuadro aparece el nombre del archivo elegido.
+ 4. Clic en  [Verificar].
+
+ Resultado (aparece un sello a la derecha):
+   Sello VERDE con palomita  "Constancia autentica"
+       -> VALIDO: es autentica y no fue modificada.
+   Sello ROJO con tache      "Constancia no valida"
+       -> NO VALIDO: fue alterada, la firma no es de esa
+          constancia, o la firmo otra llave.
+   (A proposito, la app NO dice cual fue la causa.)
+
+
+=====================================================================
+ VER LAS PRUEBAS DESDE LA APP (pestana [Pruebas])
+=====================================================================
+ 1. Clic en la pestana  [Pruebas].
+ 2. [Ejecutar todas las pruebas]
+      -> sello VERDE "45 de 45 pruebas aprobadas" y la lista de cada
+         prueba, agrupada en Nucleo / Demo de ataque / Aplicacion web.
+         Clic en el nombre de cada grupo para abrirlo o cerrarlo.
+ 3. [Ejecutar demo de ataque]
+      -> sello ROJO "Ataque exitoso contra la version debil (ECDSA)":
+         muestra r1 = r2, el nonce k y la llave d recuperados.
+         Abajo: "Ver salida completa del script".
+ * Es seguro: no usa ni modifica las llaves de la universidad (la
+   demo crea una llave desechable) y solo ejecuta comandos fijos.
+ * Si sale "Ya hay una ejecucion en curso": espera 3 segundos.
+
+
+=====================================================================
+ OPCIONAL - FIRMAR UN PDF QUE YA TIENES
+=====================================================================
+ 1. Pestana  [Firmar PDF existente].
+ 2. Recuadro "Elige o arrastra el PDF" -> elige cualquier PDF
+    (maximo 10 MB).
+ 3. Escribe la passphrase.
+ 4. Clic en  [Firmar documento].
+ 5. [Descargar firma (.sig)]. El PDF original NO cambia; solo
+    se genera su .sig. Guarda ambos juntos.
+
+
+=====================================================================
+ DEMO PARA LA PRESENTACION (5 minutos)
+=====================================================================
+ 1. Emite una constancia (PASO 2) y descarga PDF + .sig.
+ 2. Verificala (PASO 3)                      -> sello VERDE
+ 3. Altera el PDF (bloque 4 de INSTRUCCIONES_WINDOWS.txt).
+ 4. Verificala otra vez con el mismo .sig     -> sello ROJO
+    (a veces hasta se nota en la vista previa: una linea del
+     marco se mueve, porque cambio un byte del archivo)
+ 5. Emite una SEGUNDA constancia y verifica el PDF de la primera
+    con el .sig de la segunda                 -> sello ROJO
+ 6. Corre la demo del ataque (bloque 5) y explica por que Ed25519
+    evita ese problema.
+
+
+=====================================================================
+ ERRORES TIPICOS
+=====================================================================
+ * NO abras y "guardes" el PDF con Word, Edge u otro editor:
+   al re-guardarlo cambian los bytes y saldra NO VALIDO.
+   (Solo abrirlo para verlo no pasa nada.)
+ * NO renombres un .sig para usarlo con otro PDF: no funciona.
+ * Si el navegador descarga "constancia_XXXX (1).pdf", es la misma;
+   solo asegurate de usar el .sig del mismo folio.
+ * Vista previa en blanco: usa Chrome, Edge o Firefox.
+ * Si cierras la ventana negra de PowerShell, la app se apaga.
+   Vuelve a iniciarla (INSTRUCCIONES_WINDOWS.txt, paso 3).
+   Las llaves NO se pierden.
+ * "No hay conexion con el servidor local": la ventana de
+   PowerShell se cerro. Iniciala de nuevo.

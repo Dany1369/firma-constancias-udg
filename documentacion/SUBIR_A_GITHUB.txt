@@ -1,0 +1,200 @@
+=====================================================================
+ SUBIR "FIRMA DE CONSTANCIAS" A GITHUB Y EJECUTARLO EN CODESPACES
+ Cuenta: Dany1369 (GitHub Student / Pro)
+ Sistema: Ubuntu + terminal zsh. Copiar y pegar cada bloque en orden.
+=====================================================================
+
+ Datos que se usan en esta guia:
+   Usuario GitHub ...... Dany1369
+   Nombre en commits ... Victor Hernandez
+   Correo en commits ... 200721810+Dany1369@users.noreply.github.com
+                         (correo privado de GitHub: no expone el
+                          correo de la UdeG)
+   Repositorio ......... github.com/Dany1369/firma-constancias-udg
+   Visibilidad ......... privado (recomendado hasta la entrega)
+
+
+---------------------------------------------------------------------
+ PASO 1. INSTALAR git Y GitHub CLI (solo la primera vez)
+---------------------------------------------------------------------
+
+sudo apt update
+sudo apt install -y git gh unzip
+
+
+---------------------------------------------------------------------
+ PASO 2. CONFIGURAR TU IDENTIDAD EN git (solo la primera vez)
+         El ultimo comando debe mostrar el correo noreply.
+---------------------------------------------------------------------
+
+git config --global user.name "Victor Hernandez"
+git config --global user.email "200721810+Dany1369@users.noreply.github.com"
+git config --global init.defaultBranch main
+git config --global --get user.email
+
+
+---------------------------------------------------------------------
+ PASO 3. (OPCIONAL, RECOMENDADO) PROTEGER TU CORREO EN GITHUB
+---------------------------------------------------------------------
+ En el navegador: github.com/settings/emails
+   [x] Keep my email addresses private
+   [x] Block command line pushes that expose my email
+
+
+---------------------------------------------------------------------
+ PASO 4. INICIAR SESION EN GITHUB DESDE LA TERMINAL
+         Responder:  GitHub.com -> HTTPS -> Yes -> Login with a web
+         browser. Copia el codigo de 8 caracteres y pegalo en la
+         pagina que se abre.
+---------------------------------------------------------------------
+
+gh auth login
+
+ Comprobar (debe decir: Logged in to github.com account Dany1369):
+
+gh auth status
+
+
+---------------------------------------------------------------------
+ PASO 5. DESCOMPRIMIR EL PROYECTO
+         (supone constancias.zip en ~/Descargas;
+          si tu carpeta es Downloads, cambia la ruta)
+---------------------------------------------------------------------
+
+cd ~/Descargas
+unzip -o constancias.zip
+cd ~/Descargas/constancias
+ls -a
+
+ Debes ver, entre otros: .devcontainer  .github  .gitignore  src  web
+
+
+---------------------------------------------------------------------
+ PASO 6. PREPARAR EL PRIMER COMMIT
+---------------------------------------------------------------------
+
+git init -b main
+git add .
+git status
+
+ REVISA la lista de "git status" antes de seguir:
+   * NO debe aparecer ningun archivo .pem  (llaves)
+   * NO debe aparecer la carpeta .venv
+ Si todo esta bien:
+
+git commit -m "Proyecto Integrador: firma de constancias academicas (Escenario 5)"
+
+
+---------------------------------------------------------------------
+ PASO 7. CREAR EL REPOSITORIO EN GITHUB Y SUBIR
+---------------------------------------------------------------------
+
+gh repo create firma-constancias-udg --private --source=. --remote=origin --push --description "Firma de constancias academicas con Ed25519 + SHA-256 (Proyecto Integrador, Escenario 5)"
+
+ Abrir el repositorio en el navegador:
+
+gh repo view --web
+
+ En la pestana [Actions] aparecera "Pruebas" corriendo.
+ Palomita verde = 45 pruebas aprobadas + demo de ataque ejecutada.
+
+
+---------------------------------------------------------------------
+ PASO 8. EJECUTAR EN LINEA CON CODESPACES
+---------------------------------------------------------------------
+ OPCION A - Desde el navegador (mas facil):
+   1) En el repositorio: boton verde [Code] -> pestana [Codespaces]
+      -> [Create codespace on main]
+   2) Espera 1-2 minutos (instala dependencias automaticamente).
+
+ OPCION B - Desde la terminal:
+
+gh codespace create -R Dany1369/firma-constancias-udg -b main -m basicLinux32gb
+gh codespace code -w
+
+ Dentro del Codespace, en su terminal, iniciar la app:
+
+python web/app.py
+
+ Abrir la app: aviso "Open in Browser", o pestana [PORTS]
+ -> fila 5000 -> icono del globo.
+
+ Otros comandos utiles dentro del Codespace:
+
+python -m pytest -v
+python attack/demo_attack.py
+
+
+---------------------------------------------------------------------
+ PASO 9. DAR ACCESO AL EQUIPO Y AL PROFESOR
+         Cambia USUARIO por su usuario de GitHub (uno por linea).
+---------------------------------------------------------------------
+
+gh repo edit Dany1369/firma-constancias-udg --add-collaborator USUARIO
+
+ Si el comando falla: repositorio -> Settings -> Collaborators
+ -> [Add people]. Cada persona recibe una invitacion por correo.
+
+
+---------------------------------------------------------------------
+ PASO 10. DETENER EL CODESPACE AL TERMINAR (ahorra horas)
+---------------------------------------------------------------------
+
+gh codespace stop
+
+ O en github.com/codespaces -> "..." -> Stop codespace.
+
+
+---------------------------------------------------------------------
+ SUBIR CAMBIOS DESPUES (cada vez que modifiques algo)
+---------------------------------------------------------------------
+
+cd ~/Descargas/constancias
+git add .
+git status
+git commit -m "Describe aqui el cambio"
+git push
+
+ Si editaste dentro del Codespace, haz lo mismo en SU terminal
+ (git add / commit / push) y luego, en tu laptop, baja los cambios:
+
+git pull
+
+
+=====================================================================
+ PARA LA DEMO EN CLASE
+=====================================================================
+ * El puerto 5000 es PRIVADO: solo lo abre tu cuenta de GitHub.
+   Para que alguien sin cuenta lo vea:
+   PORTS -> clic derecho en 5000 -> Port Visibility -> Public.
+   Regresalo a Private al terminar.
+ * Las llaves se crean DENTRO del Codespace y no se suben a GitHub
+   (.gitignore). Cada Codespace tiene llaves propias: una constancia
+   emitida en uno no verifica en otro. Es correcto.
+ * Si el profesor pide el repo publico:
+
+gh repo edit Dany1369/firma-constancias-udg --visibility public --accept-visibility-change-consequences
+
+
+=====================================================================
+ PROBLEMAS COMUNES
+=====================================================================
+ * "gh: command not found"
+     -> repetir PASO 1.
+ * "remote origin already exists"
+     -> el repo ya estaba creado; solo ejecuta:  git push -u origin main
+ * "Name already exists on this account"
+     -> el repo ya existe en GitHub. Usa otro nombre en el PASO 7 o:
+        git remote add origin https://github.com/Dany1369/firma-constancias-udg.git
+        git push -u origin main
+ * "GH007: Your push would publish a private email address"
+     -> el commit salio con el correo de la UdeG. Corrige y reintenta:
+        git config --global user.email "200721810+Dany1369@users.noreply.github.com"
+        git commit --amend --reset-author --no-edit
+        git push -u origin main
+ * "zsh: no matches found"
+     -> el archivo o carpeta no existe; revisa la ruta (Descargas vs
+        Downloads).
+ * La app no abre en Codespaces
+     -> verifica que la terminal siga corriendo  python web/app.py
+        y revisa la pestana PORTS.

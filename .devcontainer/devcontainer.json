@@ -1,0 +1,12 @@
+{
+  "name": "Constancias firmadas (Ed25519 + SHA-256)",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt && python docs_prueba/generar_pdfs.py",
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": { "label": "App de constancias", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["ms-python.python"] }
+  }
+}

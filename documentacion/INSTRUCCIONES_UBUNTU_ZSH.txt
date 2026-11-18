@@ -1,0 +1,104 @@
+=====================================================================
+ CONSTANCIAS FIRMADAS - INSTALACION EN UBUNTU (terminal zsh)
+ Copiar y pegar cada bloque en orden.
+=====================================================================
+
+ Nota zsh: los bloques NO llevan comentarios (#) a proposito,
+ porque zsh interactivo no los acepta por defecto.
+
+
+---------------------------------------------------------------------
+ 1. DEPENDENCIAS DEL SISTEMA (solo la primera vez)
+---------------------------------------------------------------------
+
+sudo apt update
+sudo apt install -y python3 python3-venv python3-pip unzip
+python3 --version
+
+
+---------------------------------------------------------------------
+ 2. DESCOMPRIMIR E INSTALAR EL PROYECTO
+    (supone que constancias.zip esta en ~/Descargas;
+     si tu carpeta se llama Downloads, cambia la ruta)
+    Al final debe decir: 45 passed
+---------------------------------------------------------------------
+
+cd ~/Descargas
+unzip -o constancias.zip
+cd ~/Descargas/constancias
+python3 -m venv .venv
+.venv/bin/python -m pip install --upgrade pip
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python docs_prueba/generar_pdfs.py
+.venv/bin/python -m pytest -q
+
+
+---------------------------------------------------------------------
+ 3. INICIAR LA APP WEB
+    Se abre el navegador en http://127.0.0.1:5000
+    Dejar esta terminal abierta. Ctrl+C para detener.
+---------------------------------------------------------------------
+
+cd ~/Descargas/constancias
+.venv/bin/python web/app.py --abrir
+
+
+---------------------------------------------------------------------
+ USO EN LA APP (detalle en MANUAL_CONSTANCIAS.txt)
+---------------------------------------------------------------------
+ a) Pestana "Llaves": passphrase de 12+ caracteres -> Generar llaves
+ b) Pestana "Emitir constancia": llenar datos -> Descargar PDF y .sig
+ c) Pestana "Verificar": subir PDF + .sig -> sello VERDE
+
+
+---------------------------------------------------------------------
+ 4. ALTERAR UNA CONSTANCIA (demo de rechazo)
+    Abrir una SEGUNDA terminal.
+    Despues, verificar de nuevo en la app -> sello ROJO
+---------------------------------------------------------------------
+
+p=$(ls -t ~/Descargas/constancia_*.pdf | head -1)
+python3 -c "import sys;p=sys.argv[1];d=bytearray(open(p,'rb').read());d[400]^=1;open(p,'wb').write(d)" "$p"
+echo "Alterado: $p"
+
+
+---------------------------------------------------------------------
+ 5. DEMO DEL ATAQUE (reutilizacion de nonce en ECDSA)
+---------------------------------------------------------------------
+
+cd ~/Descargas/constancias
+.venv/bin/python attack/demo_attack.py
+
+
+---------------------------------------------------------------------
+ 6. OPCIONAL: ALIAS PARA ARRANCAR RAPIDO
+    Despues solo escribes:  constancias
+---------------------------------------------------------------------
+
+echo "alias constancias='cd ~/Descargas/constancias && .venv/bin/python web/app.py --abrir'" >> ~/.zshrc
+source ~/.zshrc
+
+
+---------------------------------------------------------------------
+ 7. OPCIONAL: BORRAR LLAVES PARA GENERAR NUEVAS
+    (las constancias anteriores dejaran de verificarse)
+---------------------------------------------------------------------
+
+rm -f ~/Descargas/constancias/keys/*.pem(N)
+
+
+=====================================================================
+ PROBLEMAS COMUNES
+=====================================================================
+ * "ensurepip is not available":
+     falta python3-venv -> repetir bloque 1
+ * "zsh: no matches found: ...":
+     no existe ese archivo (p. ej. aun no descargas la constancia
+     o tu carpeta se llama Downloads)
+ * Puerto ocupado:
+     .venv/bin/python web/app.py --abrir --puerto 5050
+ * El navegador no se abre solo:
+     abrir manualmente http://127.0.0.1:5000
+ * Desde Windows en Docker (dockur) no carga 127.0.0.1:5000:
+     es normal; 127.0.0.1 dentro del contenedor es el propio
+     Windows. Usa el navegador de Ubuntu.

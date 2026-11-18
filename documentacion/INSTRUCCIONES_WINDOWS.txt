@@ -1,0 +1,78 @@
+=====================================================================
+ CONSTANCIAS FIRMADAS - INSTALACION EN WINDOWS (copiar y pegar)
+ Abrir PowerShell y pegar cada bloque en orden.
+=====================================================================
+
+
+---------------------------------------------------------------------
+ 1. INSTALAR PYTHON (solo la primera vez)
+---------------------------------------------------------------------
+
+winget install -e --id Python.Python.3.12 --accept-source-agreements --accept-package-agreements
+$env:Path = [Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [Environment]::GetEnvironmentVariable("Path","User")
+python --version
+
+
+---------------------------------------------------------------------
+ 2. DESCOMPRIMIR E INSTALAR EL PROYECTO
+    (supone que constancias.zip esta en Descargas)
+    Al final debe decir: 44 passed, 1 skipped
+---------------------------------------------------------------------
+
+Expand-Archive "$HOME\Downloads\constancias.zip" -DestinationPath C:\ -Force
+cd C:\constancias
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe docs_prueba\generar_pdfs.py
+.venv\Scripts\python.exe -m pytest -q
+
+
+---------------------------------------------------------------------
+ 3. INICIAR LA APP WEB
+    Se abre el navegador en http://127.0.0.1:5000
+    Dejar esta ventana abierta. Ctrl+C para detener.
+---------------------------------------------------------------------
+
+cd C:\constancias
+.venv\Scripts\python.exe web\app.py --abrir
+
+
+---------------------------------------------------------------------
+ USO EN LA APP
+---------------------------------------------------------------------
+ a) Pestana "Llaves": passphrase de 12+ caracteres -> Generar llaves
+ b) Pestana "Emitir constancia": llenar datos -> Descargar PDF y .sig
+ c) Pestana "Verificar": subir PDF + .sig -> VALIDO
+
+
+---------------------------------------------------------------------
+ 4. ALTERAR UNA CONSTANCIA (demo de rechazo)
+    Abrir una SEGUNDA ventana de PowerShell.
+    Despues, verificar de nuevo en la app -> NO VALIDO
+---------------------------------------------------------------------
+
+$p = (Get-ChildItem "$HOME\Downloads\constancia_*.pdf" | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
+$b = [IO.File]::ReadAllBytes($p); $b[400] = $b[400] -bxor 1; [IO.File]::WriteAllBytes($p, $b)
+Write-Host "Alterado: $p"
+
+
+---------------------------------------------------------------------
+ 5. DEMO DEL ATAQUE (reutilizacion de nonce en ECDSA)
+---------------------------------------------------------------------
+
+cd C:\constancias
+.venv\Scripts\python.exe attack\demo_attack.py
+
+
+=====================================================================
+ PROBLEMAS COMUNES
+=====================================================================
+ * "python" abre la Microsoft Store:
+     en los bloques 1 y 2 cambiar "python" por "py"
+ * Puerto ocupado:
+     .venv\Scripts\python.exe web\app.py --abrir --puerto 5050
+ * El Firewall pregunta por Python:
+     se puede cancelar; la app solo escucha en 127.0.0.1
+ * Acentos raros en la consola:
+     ejecutar  chcp 65001  antes de los comandos

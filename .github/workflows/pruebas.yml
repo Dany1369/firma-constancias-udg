@@ -1,0 +1,23 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+      - name: Generar PDFs de prueba
+        run: python docs_prueba/generar_pdfs.py
+      - name: Ejecutar pruebas
+        run: python -m pytest -v
+      - name: Demo de ataque
+        run: python attack/demo_attack.py
