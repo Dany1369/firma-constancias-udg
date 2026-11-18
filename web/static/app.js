@@ -288,9 +288,16 @@ function renderDemo(d) {
   const box = el("div", "report");
   const roto = d.llave_recuperada && d.falsificacion_aceptada;
   const { head } = sealHead(roto ? "bad" : "ok",
-    roto ? "Ataque exitoso contra la versión débil (ECDSA)" : "El ataque no se completó",
+    roto ? "Ataque exitoso contra la versión débil (ECDSA)" : (d.error ? "La demo no pudo ejecutarse" : "El ataque no se completó"),
     [`${d.segundos} s`, "Llave desechable creada para la demo", "No usa las llaves de la universidad"]);
   box.append(head);
+  if (d.error) {
+    const err = el("p", "attack-note");
+    err.style.cssText = "background:var(--bad-tinte);color:var(--bad)";
+    err.append(el("b", null, "Motivo: "), document.createTextNode(d.error),
+      document.createTextNode(" · Revisa que las dependencias estén instaladas: pip install -r requirements.txt"));
+    box.append(err);
+  }
 
   const tiles = el("div", "attack-tiles");
   [[d.nonce_repetido, "r1 = r2", "el nonce k se repitió"],

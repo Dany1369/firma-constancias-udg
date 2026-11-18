@@ -180,5 +180,6 @@ def test_panel_pruebas_comandos_fijos(client, monkeypatch):
 def test_panel_demo_de_ataque(client, monkeypatch):
     monkeypatch.setattr(pruebas, "_last_run", 0.0)
     d = client.post("/api/pruebas/demo", headers=PANEL).json
-    assert d["ok"] and d["nonce_repetido"] and d["llave_recuperada"] and d["falsificacion_aceptada"]
+    assert d["ok"], f"La demo terminó con error: {d.get('error')}"
+    assert d["nonce_repetido"] and d["llave_recuperada"] and d["falsificacion_aceptada"]
     assert d["r1"] == d["r2"] and d["d"].startswith("0x")

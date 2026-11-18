@@ -205,7 +205,7 @@ Interfaz: encabezado con los logotipos de la UdeG y del CUGDL, visor de la const
 |---|---|
 | Ejecución de comandos arbitrarios | Solo dos comandos fijos en una tupla; `shell=False`; se ignoran todos los parámetros enviados por el usuario |
 | Exposición de la llave real o la passphrase | Las pruebas usan carpetas temporales propias; el proceso hijo recibe un entorno limpio que no incluye `CONSTANCIAS_PASSPHRASE` ni `CONSTANCIAS_KEYS_DIR` |
-| Mezclar la librería débil con la solución | La demo corre en un proceso aparte (`python -I attack/demo_attack.py`); la app nunca importa `ecdsa` |
+| Mezclar la librería débil con la solución | La demo corre en un proceso aparte (`python attack/demo_attack.py`) con entorno limpio; la app nunca importa `ecdsa` |
 | Disparo desde otro sitio (CSRF) | Exige la cabecera `X-Constancias-Panel`, que un sitio externo no puede enviar sin un *preflight* CORS que la app no autoriza; además se rechaza un `Origin` distinto |
 | Denegación de servicio | Una ejecución a la vez (candado), pausa mínima de 3 s y tiempo límite por proceso |
 | Inyección en la página (XSS) | Los resultados se insertan con `textContent`, nunca como HTML |

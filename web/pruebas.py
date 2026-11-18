@@ -60,8 +60,13 @@ def comando_suite(junit_path: str) -> tuple[str, ...]:
 
 
 def comando_demo() -> tuple[str, ...]:
-    """Comando FIJO de la demo; -I aísla al intérprete de variables del entorno."""
-    return (sys.executable, "-I", str(ROOT / "attack" / "demo_attack.py"))
+    """
+    Comando FIJO de la demo. No se usa `python -I`: esa opción ignora las
+    librerías instaladas en el sitio del usuario (~/.local), donde pip las
+    instala en Codespaces, y la demo no encontraría `ecdsa`. El aislamiento
+    lo da el entorno limpio de _entorno_limpio() (sin PYTHONPATH ni secretos).
+    """
+    return (sys.executable, str(ROOT / "attack" / "demo_attack.py"))
 
 
 def _entorno_limpio() -> dict[str, str]:
@@ -220,8 +225,15 @@ def ejecutar_demo() -> dict:
                 return m.group(0) if m else None
         return None
 
+    # Si la demo falla, se informa solo la última línea del error
+    # (p. ej. "ModuleNotFoundError: No module named 'ecdsa'"), nunca rutas ni secretos.
+    error = None
+    if proc.returncode != 0:
+        ult = [l for l in proc.stderr.strip().splitlines() if l.strip()]
+        error = ult[-1][:200] if ult else "La demo terminó con error."
     return {
         "ok": proc.returncode == 0,
+        "error": error,
         "segundos": round(time.monotonic() - inicio, 2),
         "r1": valor("r1 ="), "r2": valor("r2 ="),
         "k": valor("k recuperado"), "d": valor("d recuperada"),
